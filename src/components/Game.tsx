@@ -6,6 +6,9 @@ import { Coordinate, Direction, GestureEventType } from "../types/types";
 import Snake from "./Snake";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { checkGameOver } from "../utils/checkGameOver";
+import Food from "./Food";
+import { checkEatsFood } from "../utils/checkEatsFood";
+import { randomFoodPosition } from "../utils/randomFoodPosition";
 
 const SNAKE_INITIAL_POSITION = [{ x: 5, y: 5 }];
 const FOOD_INITIAL_POSITION = { x: 5, y: 20 };
@@ -19,6 +22,7 @@ export default function Game(): React.JSX.Element {
     SNAKE_INITIAL_POSITION,
   );
   const [food, setFood] = React.useState(FOOD_INITIAL_POSITION);
+  const [score, setScore] = React.useState<number>(0);
   const [isGameOver, setIsGameOver] = React.useState<boolean>(false);
   const [isPaused, setIsPaused] = React.useState<boolean>(false);
 
@@ -56,7 +60,13 @@ export default function Game(): React.JSX.Element {
         break;
     }
 
-    setSnake([newHead, ...snake.slice(0, -1)]);
+    if (checkEatsFood(newHead, food, 2)) {
+      setFood(randomFoodPosition(GAME_BOUNDS.xMax, GAME_BOUNDS.yMax));
+      setSnake([newHead, ...snake]);
+      setScore(score + SCORE_INCREMENT);
+    } else {
+      setSnake([newHead, ...snake.slice(0, -1)]);
+    }
   };
 
   const handleGesture = (event: GestureEventType) => {
@@ -82,6 +92,7 @@ export default function Game(): React.JSX.Element {
       <SafeAreaView style={styles.container}>
         <View style={styles.boundaries}>
           <Snake snake={snake} />
+          <Food x={food.x} y={food.y} />
         </View>
       </SafeAreaView>
     </PanGestureHandler>
